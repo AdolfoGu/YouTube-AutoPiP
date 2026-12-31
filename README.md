@@ -1,16 +1,23 @@
-# YouTube AutoPiP — v0.1.0 RC2
+# YouTube AutoPiP — v0.1.0 RC3
 
 Experimental extension for Brave desktop. Opens native Picture-in-Picture for a playing YouTube video when leaving its tab and closes it on return. No external services or analytics.
 
 ## Install / update
 
 1. Extract the ZIP and open `brave://extensions/`.
-2. Remove or disable RC1. Enable developer mode and load the folder containing `manifest.json`.
+2. Remove or disable earlier versions. Enable developer mode and load the folder containing `manifest.json`.
 3. Reload YouTube, play an audible video, click inside the page, and switch tabs.
 4. Return to YouTube and left-click the extension toolbar icon. Inspect the status and try the manual button if needed.
 5. Check the YouTube site information icon → Site settings → Automatic picture-in-picture → Allow, if exposed. Browser settings may also expose `brave://settings/content/autoPictureInPicture`. If no setting exists, do not change unrelated flags.
 
-## RC2
+## RC3 — Quick Controls
+
+- Original red PiP/play icon in 16, 32, 48 and 128 px PNG sizes.
+- Global automatic-mode switch, enabled by default, saved in `chrome.storage.local`; changes reach open YouTube tabs without reload.
+- Switching off closes an automatically owned PiP without pausing; manual PiP remains available. The browser or site may still independently trigger its own PiP.
+- After updating the unpacked extension, reload existing YouTube tabs once. No background services or CI.
+
+## RC2 core
 
 - Native Media Session handler plus one compatibility request on `visibilitychange` when hidden.
 - Toolbar diagnostic popup with playback, native registration, last request and error. Manual toggle.
@@ -25,7 +32,7 @@ A browser may deny `requestPictureInPicture()` without transient user activation
 
 These are mocked browser API tests, not real Brave UI tests. No GitHub Actions workflows.
 
-Manual: check installation, popup detection, manual opening, automatic opening, return/continuity, 10 repetitions, resize/reposition, paused playback. Capture the popup error after a failed switch. Do not change unrelated flags.
+Manual: check icon, switch on/off, persistence after restart, settings across tabs, installation, popup detection, manual opening, automatic opening, return/continuity, 10 repetitions, resize/reposition, paused playback. Capture the popup error after a failed switch. Do not change unrelated flags.
 
 ## References
 

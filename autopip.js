@@ -1,8 +1,8 @@
 (() => {
   'use strict';
-  if (window.__youtubeAutoPiP_RC2) return;
+  if (window.__youtubeAutoPiP_RC3) return;
   let owned = null, pending = null, epoch = 0, native = 'pending', last = 'Esperando video', lastError = '', manual = false;
-  let hiddenAttempt = false;
+  let hiddenAttempt = false, enabled = false;
   function playing(v) { return !!v && v.isConnected && !v.paused && !v.ended && v.readyState >= 1 && v.videoWidth > 0; }
   function findVideo() {
     const primary = document.querySelector('#movie_player video.html5-main-video');
@@ -11,9 +11,19 @@
   }
   function area(v) { const r=v.getBoundingClientRect(); return Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0))*Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0)); }
   function arm() {
-    if (!findVideo() || native === 'unsupported') return;
+    if (!enabled || !findVideo() || native === 'unsupported') return;
     try { navigator.mediaSession.setActionHandler('enterpictureinpicture', () => open('native')); native = 'registered'; }
     catch(e) { native = 'unsupported'; lastError = `${e.name}: ${e.message}`; }
+  }
+  async function setEnabled(value) {
+    if (enabled === value) return;
+    enabled = value; epoch++; hiddenAttempt = false;
+    if (enabled) { arm(); last = 'Automatización activada'; return; }
+    if (native === 'registered') {
+      try { navigator.mediaSession.setActionHandler('enterpictureinpicture', null); native = 'pending'; } catch (_) {}
+    }
+    if (!manual) await closeOwned();
+    last = 'Automatización desactivada';
   }
   async function closeOwned() {
     if (!owned || document.pictureInPictureElement !== owned) return;
@@ -21,6 +31,7 @@
     catch(e) { if (document.pictureInPictureElement === owned) lastError=`${e.name}: ${e.message}`; }
   }
   async function open(source) {
+    if (!enabled && source !== 'manual') return;
     if (pending) {
       // If a native grant arrives while a compatibility request is pending, try it immediately.
       if (source !== 'native' || pending.source === 'native') return pending.promise;
@@ -39,7 +50,7 @@
         if (document.pictureInPictureElement !== v) return;
         owned=v; manual=source==='manual' && document.visibilityState==='visible';
         last=`PiP abierto: ${source}`; lastError='';
-        if (source!=='manual' && (started!==epoch || document.visibilityState==='visible')) await closeOwned();
+        if (source!=='manual' && (!enabled || started!==epoch || document.visibilityState==='visible')) await closeOwned();
       } catch(e) {
         if (pending===token && document.pictureInPictureElement!==v) { last=`Solicitud rechazada: ${source}`; lastError=`${e.name}: ${e.message}`; }
       } finally { if(pending===token) pending=null; }
@@ -47,6 +58,7 @@
     return token.promise;
   }
   async function visibility() {
+    if (!enabled) return;
     if(document.visibilityState==='hidden') {
       if (hiddenAttempt) return;
       hiddenAttempt=true; manual=false;
@@ -57,13 +69,16 @@
       arm();
     }
   }
+  document.addEventListener('youtube-autopip:enabled', e => {
+    if (typeof e.detail === 'boolean') return setEnabled(e.detail);
+  });
   document.addEventListener('visibilitychange', visibility);
   for (const name of ['play','playing','loadedmetadata','yt-navigate-finish']) document.addEventListener(name, arm,true);
   document.addEventListener('leavepictureinpicture', e=>{if(e.target===owned){owned=null; manual=false;}},true);
   setInterval(()=>{if(document.visibilityState==='visible') arm();},3000);
-  window.__youtubeAutoPiP_RC2 = {
-    status:()=>({playing:!!findVideo(), native, available:!!document.pictureInPictureEnabled, pip:!!document.pictureInPictureElement, last, lastError}),
-    toggle:async()=>{if(document.pictureInPictureElement){try{await document.exitPictureInPicture();last='PiP cerrado manualmente';}catch(e){lastError=`${e.name}: ${e.message}`;}}else await open('manual');return window.__youtubeAutoPiP_RC2.status();}
+  window.__youtubeAutoPiP_RC3 = {
+    status:()=>({enabled, playing:!!findVideo(), native, available:!!document.pictureInPictureEnabled, pip:!!document.pictureInPictureElement, last, lastError}),
+    toggle:async()=>{if(document.pictureInPictureElement){try{await document.exitPictureInPicture();last='PiP cerrado manualmente';}catch(e){lastError=`${e.name}: ${e.message}`;}}else await open('manual');return window.__youtubeAutoPiP_RC3.status();}
   };
-  arm();
+  document.dispatchEvent(new Event('youtube-autopip:request-settings'));
 })();
