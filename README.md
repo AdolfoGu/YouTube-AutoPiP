@@ -8,6 +8,7 @@
     <img src="https://img.shields.io/badge/Manifest-V3-555" alt="Manifest V3">
     <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
   </p>
+  <p><a href="https://github.com/AdolfoGu/YouTube-AutoPiP/releases/latest"><img src="https://img.shields.io/badge/Descargar-%C3%BAltimo%20release-b91c2b?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Descargar último release"></a></p>
   <p><a href="https://github.com/AdolfoGu/YouTube-AutoPiP/releases">Releases</a> · <a href="SECURITY.md">Security</a> · <a href="PERFORMANCE.md">Performance</a></p>
 </div>
 
@@ -23,7 +24,7 @@ Extensión de escritorio para Brave que abre el reproductor flotante nativo (Pic
 
 ## Instalación en Brave
 
-1. Descarga `YouTube-AutoPiP-v1.0.0.zip` desde [Releases](https://github.com/AdolfoGu/YouTube-AutoPiP/releases) cuando esté publicado (o clona este repositorio).
+1. Descarga el ZIP de instalación desde el [último release](https://github.com/AdolfoGu/YouTube-AutoPiP/releases/latest) (o clona este repositorio).
 2. Extrae el ZIP en una carpeta permanente. No cargues el ZIP directamente.
 3. Abre `brave://extensions/`, activa **Modo de desarrollador** y pulsa **Cargar descomprimida**.
 4. Selecciona la carpeta que contiene `manifest.json`. Revisa los permisos antes de aceptar.
