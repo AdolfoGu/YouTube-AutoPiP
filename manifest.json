@@ -1,15 +1,11 @@
 {
   "manifest_version": 3,
   "name": "YouTube AutoPiP",
-  "version": "0.1.0",
-  "version_name": "0.1.0 RC1",
-  "description": "Activa el reproductor flotante de YouTube al cambiar de pestaña y lo cierra al regresar.",
-  "content_scripts": [
-    {
-      "matches": ["https://www.youtube.com/*", "https://youtube.com/*"],
-      "js": ["autopip.js"],
-      "run_at": "document_start",
-      "world": "MAIN"
-    }
-  ]
+  "version": "0.1.0.2",
+  "version_name": "0.1.0 RC2",
+  "description": "Activa PiP de YouTube al cambiar de pestaña y lo cierra al regresar.",
+  "permissions": ["scripting"],
+  "host_permissions": ["https://www.youtube.com/*", "https://youtube.com/*"],
+  "action": {"default_title": "YouTube AutoPiP", "default_popup": "popup.html"},
+  "content_scripts": [{"matches": ["https://www.youtube.com/*", "https://youtube.com/*"], "js": ["autopip.js"], "run_at": "document_start", "world": "MAIN"}]
 }

@@ -1,99 +1,69 @@
 (() => {
   'use strict';
-  if (!document.pictureInPictureEnabled || !navigator.mediaSession?.setActionHandler) {
-    console.info('[YouTube AutoPiP] Picture-in-Picture o Media Session no disponible.');
-    return;
+  if (window.__youtubeAutoPiP_RC2) return;
+  let owned = null, pending = null, epoch = 0, native = 'pending', last = 'Esperando video', lastError = '', manual = false;
+  let hiddenAttempt = false;
+  function playing(v) { return !!v && v.isConnected && !v.paused && !v.ended && v.readyState >= 1 && v.videoWidth > 0; }
+  function findVideo() {
+    const primary = document.querySelector('#movie_player video.html5-main-video');
+    if (playing(primary)) return primary;
+    return [...document.querySelectorAll('video')].filter(playing).sort((a,b) => area(b)-area(a))[0] || null;
   }
-
-  let autoVideo = null;
-  let opening = false;
-  let returnEpoch = 0;
-  let handlerSupported = true;
-
-  function isPlaying(video) {
-    return !!video && video.isConnected && !video.paused && !video.ended &&
-      video.readyState >= 1 && video.videoWidth > 0;
-  }
-
-  function activeVideo() {
-    // El reproductor principal tiene prioridad; Shorts puede cambiar de elemento.
-    const main = document.querySelector('#movie_player video.html5-main-video');
-    if (isPlaying(main)) return main;
-    return Array.from(document.querySelectorAll('video'))
-      .filter(isPlaying)
-      .sort((a, b) => {
-        const area = v => {
-          const r = v.getBoundingClientRect();
-          return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) *
-            Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
-        };
-        return area(b) - area(a);
-      })[0] || null;
-  }
-
-  async function closeOwned() {
-    const video = autoVideo;
-    if (!video || document.pictureInPictureElement !== video) return;
-    try {
-      await document.exitPictureInPicture();
-    } catch (error) {
-      // Chromium puede haber cerrado el PiP simultáneamente.
-      if (document.pictureInPictureElement === video) {
-        console.debug('[YouTube AutoPiP] No se pudo cerrar PiP:', error.name);
-      }
-    }
-  }
-
-  async function onAutoPiP() {
-    // Este callback recibe la autorización del navegador, no de un temporizador.
-    if (opening || document.pictureInPictureElement || document.fullscreenElement) return;
-    const video = activeVideo();
-    if (!video || video.disablePictureInPicture) return;
-    const epoch = returnEpoch;
-    opening = true;
-    try {
-      await video.requestPictureInPicture();
-      if (document.pictureInPictureElement !== video) return;
-      autoVideo = video;
-      // Si se regresó a la pestaña mientras se abría la ventana, ciérrala.
-      if (returnEpoch !== epoch && document.visibilityState === 'visible') {
-        await closeOwned();
-      }
-    } catch (error) {
-      console.debug('[YouTube AutoPiP] Solicitud PiP rechazada:', error.name);
-    } finally {
-      opening = false;
-    }
-  }
-
+  function area(v) { const r=v.getBoundingClientRect(); return Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0))*Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0)); }
   function arm() {
-    if (!handlerSupported || !activeVideo()) return;
-    try {
-      navigator.mediaSession.setActionHandler('enterpictureinpicture', onAutoPiP);
-    } catch (error) {
-      handlerSupported = false;
-      console.info('[YouTube AutoPiP] Auto PiP no está disponible en esta versión/configuración:', error.name);
+    if (!findVideo() || native === 'unsupported') return;
+    try { navigator.mediaSession.setActionHandler('enterpictureinpicture', () => open('native')); native = 'registered'; }
+    catch(e) { native = 'unsupported'; lastError = `${e.name}: ${e.message}`; }
+  }
+  async function closeOwned() {
+    if (!owned || document.pictureInPictureElement !== owned) return;
+    try { await document.exitPictureInPicture(); last='Regreso: PiP cerrado'; }
+    catch(e) { if (document.pictureInPictureElement === owned) lastError=`${e.name}: ${e.message}`; }
+  }
+  async function open(source) {
+    if (pending) {
+      // If a native grant arrives while a compatibility request is pending, try it immediately.
+      if (source !== 'native' || pending.source === 'native') return pending.promise;
+    }
+    if (document.pictureInPictureElement || document.fullscreenElement) return;
+    if (source !== 'manual' && document.visibilityState !== 'hidden') return;
+    const v=findVideo();
+    if (!v) { last='Sin video reproduciéndose'; return; }
+    if (!document.pictureInPictureEnabled || v.disablePictureInPicture) { last='PiP no disponible para este video'; return; }
+    const started=epoch, token={source};
+    pending=token;
+    last=`Solicitud: ${source}`; lastError='';
+    token.promise=(async()=>{
+      try {
+        await v.requestPictureInPicture();
+        if (document.pictureInPictureElement !== v) return;
+        owned=v; manual=source==='manual' && document.visibilityState==='visible';
+        last=`PiP abierto: ${source}`; lastError='';
+        if (source!=='manual' && (started!==epoch || document.visibilityState==='visible')) await closeOwned();
+      } catch(e) {
+        if (pending===token && document.pictureInPictureElement!==v) { last=`Solicitud rechazada: ${source}`; lastError=`${e.name}: ${e.message}`; }
+      } finally { if(pending===token) pending=null; }
+    })();
+    return token.promise;
+  }
+  async function visibility() {
+    if(document.visibilityState==='hidden') {
+      if (hiddenAttempt) return;
+      hiddenAttempt=true; manual=false;
+      if (!document.pictureInPictureElement) await open('compatibilidad');
+    } else {
+      epoch++; hiddenAttempt=false;
+      if(!manual) await closeOwned();
+      arm();
     }
   }
-
-  document.addEventListener('play', arm, true);
-  document.addEventListener('playing', arm, true);
-  document.addEventListener('loadedmetadata', arm, true);
-  document.addEventListener('yt-navigate-finish', arm, true);
-  document.addEventListener('leavepictureinpicture', event => {
-    if (event.target === autoVideo) autoVideo = null;
-  }, true);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') return;
-    returnEpoch++;
-    void closeOwned();
-    arm();
-  });
-
-  // YouTube puede cambiar sus controladores al navegar sin recargar la página.
-  // Rearmamos únicamente cuando la pestaña está visible; no sondeamos el fondo.
-  setInterval(() => {
-    if (document.visibilityState === 'visible') arm();
-  }, 3000);
+  document.addEventListener('visibilitychange', visibility);
+  for (const name of ['play','playing','loadedmetadata','yt-navigate-finish']) document.addEventListener(name, arm,true);
+  document.addEventListener('leavepictureinpicture', e=>{if(e.target===owned){owned=null; manual=false;}},true);
+  setInterval(()=>{if(document.visibilityState==='visible') arm();},3000);
+  window.__youtubeAutoPiP_RC2 = {
+    status:()=>({playing:!!findVideo(), native, available:!!document.pictureInPictureEnabled, pip:!!document.pictureInPictureElement, last, lastError}),
+    toggle:async()=>{if(document.pictureInPictureElement){try{await document.exitPictureInPicture();last='PiP cerrado manualmente';}catch(e){lastError=`${e.name}: ${e.message}`;}}else await open('manual');return window.__youtubeAutoPiP_RC2.status();}
+  };
   arm();
 })();
