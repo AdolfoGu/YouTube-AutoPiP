@@ -1,6 +1,16 @@
-# YouTube AutoPiP — v0.2.0 RC9 · Security Hardening
+# YouTube AutoPiP — v0.3.0 RC1 · UX/UI Experience
 
-Experimental Brave desktop extension. Native PiP opens when leaving a playing YouTube tab and closes on return. The regular RC5 engine is unchanged. RC9 adds a separately controlled experimental CDP path to minimize the actual browser window, without pausing or replaying video.
+Experimental Brave desktop extension. Native PiP opens when leaving a playing YouTube tab and closes on return. The regular RC5 engine is unchanged. RC9 introduced a separately controlled experimental CDP path to minimize the actual browser window, without pausing or replaying video.
+
+## UX/UI Experience
+
+- Compact control panel with native player state, contextual manual action, clear global automation and minimization switches.
+- System, light and dark themes with local persistence.
+- Keyboard focus indicators, native controls, reduced-motion support, and collapsible diagnostics.
+- The minimization permission warning is always visible. The RC9 engine, permission set and privileged CDP path are unchanged.
+- The global switch controls both automatic paths; its OFF state disables the minimization control without erasing the saved preference.
+
+The 37 inherited regression/security tests and seven popup tests run locally with `node --test`. The popup was also rendered in headless Chromium with simulated browser extension APIs; this does not establish real Brave compatibility.
 
 ## Install and test
 
@@ -8,7 +18,7 @@ Load the repository folder in `brave://extensions/` in developer mode. Review th
 
 ## Security and privacy
 
-Only the extension service worker initiates CDP, with a dedicated isolated world, fixed commands, exact YouTube origin checks, pinned document and unique execution context, cancellation, timeout and detach. No external traffic or telemetry. Debugger permission cannot be optional in Chromium; it remains granted even when the switch is off. Prefer the [RC5 build without debugger permission](https://github.com/AdolfoGu/YouTube-AutoPiP/tree/fd811b77f65d7f6e50408bcb9f18dc349e6132bf) if you do not want this permission. See [SECURITY.md](SECURITY.md) for the threat model and residual risks. Native window geometry remains browser-managed.
+Only the extension service worker initiates CDP, with a dedicated isolated world, fixed commands, exact YouTube origin checks, pinned document and unique execution context, cancellation, timeout and detach. No external traffic or telemetry. Debugger permission cannot be optional in Chromium; it remains granted even when the switch is off. Prefer the RC5 build on main if you do not want this permission. See [SECURITY.md](SECURITY.md) for the threat model and residual risks. Native window geometry remains browser-managed.
 
 ## Local validation
 
