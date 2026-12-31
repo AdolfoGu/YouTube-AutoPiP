@@ -2,7 +2,7 @@
 
 ## Scope and permissions
 
-The normal tab-switching engine is identical to the user-validated RC5. The experimental minimize feature requires Chromium's broad `debugger` permission. Chromium does not allow it as an optional permission. The switch is OFF by default (including upgrades from RC8); disabling it stops new debugging operations but does not revoke the manifest permission. To avoid granting debugger at all, use the RC5 build on main. Do not install untrusted forks or hide Brave's debugging warning.
+The normal tab-switching engine is identical to the user-validated RC5. The experimental minimize feature requires Chromium's broad `debugger` permission. Chromium does not allow it as an optional permission. The switch is OFF by default (including upgrades from RC8); disabling it stops new debugging operations but does not revoke the manifest permission. To avoid granting debugger at all, use the [RC5 build without debugger permission](https://github.com/AdolfoGu/YouTube-AutoPiP/tree/fd811b77f65d7f6e50408bcb9f18dc349e6132bf). Do not install untrusted forks or hide Brave's debugging warning.
 
 ## Threat model and mitigations
 
@@ -15,7 +15,7 @@ The normal tab-switching engine is identical to the user-validated RC5. The expe
 
 ## Residual risks
 
-The debugger permission itself remains broad, including access beyond the host permissions in some CDP cases. Code-level checks are not a browser-enforced least-privilege sandbox. Navigation and browser failures can race a check; an already-sent command cannot be atomically revoked. An unexpected late PiP entry may need manual closure. A compromised extension package or browser is outside this threat model. The lab needs real Brave validation after the isolated-world change, including repeated cycles and detach. This is a source review and mock test suite, not an independent penetration test, a formal proof, or a guarantee of no vulnerabilities.
+The debugger permission itself remains broad, including access beyond the host permissions in some CDP cases. Code-level checks are not a browser-enforced least-privilege sandbox. Navigation and browser failures can race a check; an already-sent command cannot be atomically revoked. An unexpected late PiP entry may need manual closure. A compromised extension package or browser is outside this threat model. RC9 passed the maintainer's 14-point Brave validation, including ten consecutive minimize/restore cycles and observed debugger detachment. This does not establish security across every environment. This is a source review and mock test suite, not an independent penetration test, a formal proof, or a guarantee of no vulnerabilities.
 
 ## Reporting
 

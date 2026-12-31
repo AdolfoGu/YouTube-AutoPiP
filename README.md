@@ -8,7 +8,7 @@ Load the repository folder in `brave://extensions/` in developer mode. Review th
 
 ## Security and privacy
 
-Only the extension service worker initiates CDP, with a dedicated isolated world, fixed commands, exact YouTube origin checks, pinned document and unique execution context, cancellation, timeout and detach. No external traffic or telemetry. Debugger permission cannot be optional in Chromium; it remains granted even when the switch is off. Prefer the RC5 build on main if you do not want this permission. See [SECURITY.md](SECURITY.md) for the threat model and residual risks. Native window geometry remains browser-managed.
+Only the extension service worker initiates CDP, with a dedicated isolated world, fixed commands, exact YouTube origin checks, pinned document and unique execution context, cancellation, timeout and detach. No external traffic or telemetry. Debugger permission cannot be optional in Chromium; it remains granted even when the switch is off. Prefer the [RC5 build without debugger permission](https://github.com/AdolfoGu/YouTube-AutoPiP/tree/fd811b77f65d7f6e50408bcb9f18dc349e6132bf) if you do not want this permission. See [SECURITY.md](SECURITY.md) for the threat model and residual risks. Native window geometry remains browser-managed.
 
 ## Local validation
 
