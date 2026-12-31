@@ -1,4 +1,4 @@
-# YouTube AutoPiP — v0.2.0 RC5
+# YouTube AutoPiP — v0.2.0 RC8 · CDP Lab
 
 Experimental extension for Brave desktop. Opens native Picture-in-Picture for a playing YouTube video when leaving its tab and closes it on return. No external services or analytics.
 
@@ -9,6 +9,14 @@ Experimental extension for Brave desktop. Opens native Picture-in-Picture for a 
 3. Reload YouTube, play an audible video, click inside the page, and switch tabs.
 4. Return to YouTube and left-click the extension toolbar icon. Inspect the status and try the manual button if needed.
 5. Check the YouTube site information icon → Site settings → Automatic picture-in-picture → Allow, if exposed. Browser settings may also expose `brave://settings/content/autoPictureInPicture`. If no setting exists, do not change unrelated flags.
+
+## RC8 — Experimental CDP fallback
+
+Separate unpacked laboratory build from validated RC5. Chromium's ordinary native auto-PiP does not necessarily enter on minimized (hidden) window state. This experiment adds the browser's documented debugger permission and temporarily attaches only to an active YouTube tab in a minimized normal window. Uses a fixed Runtime.evaluate request with userGesture, detaches in finally, never suppresses the browser's debugging warning, and stores only local per-tab diagnostic status. No simulated clicks, playback interruption, native executable, downloads or external services.
+
+The debugger permission is broad and may trigger an additional browser permission warning when installing this build. The experimental switch is OFF by default, and must be enabled explicitly. It is not a release recommendation; use only in a trusted local test profile. The normal RC5 tab path remains in place. Debugger attachment can be refused if DevTools is open or policy forbids it. Browser restrictions may still prevent operation. Do not disable browser security settings. If the experiment fails, disable its switch or return to main. The native geometry is browser-managed.
+
+Test: enable both switches once, play an audible YouTube video, wait at least 10 seconds without interacting, minimize via the window button, restore, repeat 10 times without clicking the player. Check the last CDP result after failure. Verify ten ordinary tab cycles with the experiment OFF and ON, manual PiP, multiple tabs and disabled global switch. No CI.
 
 ## RC5 — Stable Baseline
 
