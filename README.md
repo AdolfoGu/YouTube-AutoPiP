@@ -1,4 +1,4 @@
-# YouTube AutoPiP — v0.1.0 RC3
+# YouTube AutoPiP — v0.2.0 RC5
 
 Experimental extension for Brave desktop. Opens native Picture-in-Picture for a playing YouTube video when leaving its tab and closes it on return. No external services or analytics.
 
@@ -9,6 +9,12 @@ Experimental extension for Brave desktop. Opens native Picture-in-Picture for a 
 3. Reload YouTube, play an audible video, click inside the page, and switch tabs.
 4. Return to YouTube and left-click the extension toolbar icon. Inspect the status and try the manual button if needed.
 5. Check the YouTube site information icon → Site settings → Automatic picture-in-picture → Allow, if exposed. Browser settings may also expose `brave://settings/content/autoPictureInPicture`. If no setting exists, do not change unrelated flags.
+
+## RC5 — Stable Baseline
+
+Recovery checkpoint built directly from the user-validated v0.1.0 RC3 on main. Only the version label, popup version text and documentation change. The video engine, settings bridge, icons, popup logic and tests are byte-for-byte unchanged. The experimental window-focus service worker and explicit minimization handling from v0.2.0 RC1–RC4 are absent.
+
+Validate ten consecutive tab departures and returns before any further changes. Also test minimizing and restoring: the original engine may already respond if Brave reports the tab as hidden. If not, investigate minimization separately. Do not consider explicit minimization or Alt+Tab supported until verified on real Brave. If a black player persists even on this baseline, compare with the extension disabled and record the browser PiP state; the browser itself may be involved.
 
 ## RC3 — Quick Controls
 

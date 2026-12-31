@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "YouTube AutoPiP",
-  "version": "0.1.0.3",
-  "version_name": "0.1.0 RC3",
+  "version": "0.2.0.5",
+  "version_name": "0.2.0 RC5",
   "description": "Activa PiP de YouTube al cambiar de pesta\u00f1a y lo cierra al regresar.",
   "permissions": [
     "scripting",
