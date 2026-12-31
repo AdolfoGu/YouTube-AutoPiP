@@ -1,0 +1,7 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.join(__dirname,'..');const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const m=JSON.parse(read('manifest.json'));assert.deepEqual(m.permissions,['scripting','storage','debugger']);assert.deepEqual(m.host_permissions,['https://www.youtube.com/*','https://youtube.com/*']);assert.equal(m.incognito,'not_allowed');assert.equal(m.externally_connectable,undefined);assert.equal(m.content_security_policy.extension_pages,"script-src 'self'; object-src 'none'");
+const stable=Buffer.from(read('autopip.js'));assert.equal(crypto.createHash('sha1').update('blob '+stable.length+'\0').update(stable).digest('hex'),'93537cbdb9d101ff8cf31d3a123a97b610334330');
+for(const f of ['autopip.js','settings.js','lab.js','background.js','popup.js']){const s=read(f);assert.doesNotMatch(s,/\b(?:eval|Function|fetch|XMLHttpRequest|WebSocket)\s*\(/,f);assert.doesNotMatch(s,/\b(?:Network|Storage|Input|Fetch|Target)\.[a-zA-Z]+['"]/ ,f);}
+const bg=read('background.js');assert.doesNotMatch(bg,/runtime\.onMessage|world:'MAIN'|grantUniveralAccess\s*:\s*true/);assert.match(bg,/uniqueContextId:context\.uniqueId/);assert.match(bg,/allowUnsafeEvalBlockedByCSP:false/);assert.match(bg,/finally\{\s*await detach\(s\)/);assert.equal((bg.match(/chrome\.debugger\.sendCommand\(/g)||[]).length,1);
+console.log('Security invariants passed (static checks; not a vulnerability scan).');

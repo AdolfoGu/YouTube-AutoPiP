@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "YouTube AutoPiP",
-  "version": "0.2.0.8",
-  "version_name": "0.2.0 RC8",
+  "version": "0.2.0.9",
+  "version_name": "0.2.0 RC9",
   "description": "Activa PiP de YouTube al cambiar de pestaña y lo cierra al regresar.",
   "permissions": [
     "scripting",
@@ -41,7 +41,8 @@
         "https://youtube.com/*"
       ],
       "js": [
-        "settings.js"
+        "settings.js",
+        "lab.js"
       ],
       "run_at": "document_start",
       "world": "ISOLATED"
@@ -53,7 +54,11 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
+  "incognito": "not_allowed",
   "background": {
     "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'"
   }
 }

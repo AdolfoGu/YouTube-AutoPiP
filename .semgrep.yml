@@ -1,0 +1,18 @@
+rules:
+  - id: autopip-dynamic-code
+    languages: [javascript]
+    message: Dynamic code execution is not allowed in extension scripts.
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: new Function(...)
+  - id: autopip-external-network
+    languages: [javascript]
+    message: No extension-owned network clients are expected.
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: fetch(...)
+          - pattern: new WebSocket(...)
+          - pattern: new XMLHttpRequest(...)
