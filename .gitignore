@@ -2,3 +2,6 @@ node_modules/
 *.zip
 *.bundle
 .DS_Store
+
+dist/
+*.sha256

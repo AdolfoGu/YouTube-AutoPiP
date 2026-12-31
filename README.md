@@ -1,37 +1,73 @@
-# YouTube AutoPiP — v0.4.0 RC1 · Performance & Stability
+<div align="center">
+  <img src="icons/icon-128.png" width="96" height="96" alt="YouTube AutoPiP">
+  <h1>YouTube AutoPiP</h1>
+  <p><strong>Tu video, siempre a la vista.</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/version-1.0.0-b91c2b" alt="Version 1.0.0">
+    <img src="https://img.shields.io/badge/Brave-desktop-fb542b" alt="Brave desktop">
+    <img src="https://img.shields.io/badge/Manifest-V3-555" alt="Manifest V3">
+    <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
+  </p>
+  <p><a href="https://github.com/AdolfoGu/YouTube-AutoPiP/releases">Releases</a> · <a href="SECURITY.md">Security</a> · <a href="PERFORMANCE.md">Performance</a></p>
+</div>
 
-Experimental Brave desktop extension. Native PiP opens when leaving a playing YouTube tab and closes on return. The regular RC5 engine is unchanged. RC9 introduced a separately controlled experimental CDP path to minimize the actual browser window, without pausing or replaying video.
+## Qué hace
 
-## UX/UI Experience
+Extensión de escritorio para Brave que abre el reproductor flotante nativo (Picture-in-Picture o PiP) cuando sales de una pestaña de YouTube con un video en reproducción, y lo cierra al regresar. No copia el video ni reinicia la reproducción.
 
-- Compact control panel with native player state, contextual manual action, clear global automation and minimization switches.
-- System, light and dark themes with local persistence.
-- Keyboard focus indicators, native controls, reduced-motion support, and collapsible diagnostics.
-- The minimization permission warning is always visible. The RC5 tab engine and RC9 security boundaries are preserved.
-- The global switch controls both automatic paths; its OFF state disables the minimization control without erasing the saved preference.
+- Modo automático al cambiar de pestaña y control manual desde el panel.
+- Apertura al minimizar Brave, opcional y experimental; requiere el permiso de depuración.
+- Temas claro, oscuro y del sistema, guardados localmente.
+- Diagnóstico desplegable, controles accesibles por teclado y aviso de seguridad visible.
+- Sin servidores propios, telemetría ni dependencias de ejecución externas.
 
-The v0.3.0 interface was validated by the maintainer in Brave; only its version labels change in this release.
+## Instalación en Brave
 
-## Performance & Stability
+1. Descarga `YouTube-AutoPiP-v1.0.0.zip` desde [Releases](https://github.com/AdolfoGu/YouTube-AutoPiP/releases) cuando esté publicado (o clona este repositorio).
+2. Extrae el ZIP en una carpeta permanente. No cargues el ZIP directamente.
+3. Abre `brave://extensions/`, activa **Modo de desarrollador** y pulsa **Cargar descomprimida**.
+4. Selecciona la carpeta que contiene `manifest.json`. Revisa los permisos antes de aceptar.
+5. Abre o recarga YouTube, reproduce un video y fija el icono de la extensión si lo deseas.
 
-- One window snapshot per scan pass; cache only successful restores, evict on navigation/close and rebuild after a service worker restart.
-- When minimization is disabled, perform one successful cleanup and skip subsequent tab enumeration until relevant settings change. Fresh authorization and tab/document/context checks still precede privileged commands.
-- Coalesce overlapping scans and preserve an initial pass during bursts of window events. Keep the existing delayed settling pass for Brave window-state transitions.
-- CDP command deadline of four seconds, with a twelve-second aggregate command budget measured from the start of a handle. Cancel pending command waits on navigation, removal, disable or debugger detachment. Attempt detach in `finally`; retry failed cleanup on later scan events without attaching again.
-- Clear diagnostic entries on navigation/close, including cancelled in-flight operations. No new permissions or dependencies.
+Para actualizar, conserva tu carpeta de instalación, reemplaza sus archivos por los de la nueva versión, pulsa **Recargar** en la página de extensiones y recarga YouTube. No mantengas dos copias activas a la vez. No se distribuye mediante una tienda de extensiones en esta versión.
 
-The 45 inherited tests and 17 new stability/performance tests passed locally (62 total). A deterministic comparison against the approved v0.3.0 baseline and instructions for reproduction are in [PERFORMANCE.md](PERFORMANCE.md). The benchmark counts mocked browser API calls, not actual Brave CPU, memory or latency. Real Brave validation remains necessary.
+## Uso y permisos
 
-## Install and test
+**Modo automático:** cambia de pestaña mientras reproduces un video y regresa para cerrar el PiP. **Al minimizar Brave:** activa el segundo interruptor si deseas probar esta ruta; está desactivado por defecto en instalaciones nuevas. El interruptor general controla ambas rutas automáticas. El botón manual permanece disponible.
 
-Load the repository folder in `brave://extensions/` in developer mode. Review the debugger permission warning. Reload YouTube after updating. For minimization, explicitly enable both switches; the new preference starts OFF even when upgrading RC8. Wait ten seconds without touching the video, minimize directly, restore and repeat ten times. Verify tab switching with the new option both off and on, manual PiP, disabled global mode, multiple tabs, navigation and debugger warning removal. No security flags should be disabled.
+| Permiso | Finalidad |
+| --- | --- |
+| `scripting` | Consultar el estado y operar el PiP en YouTube. |
+| `storage` | Guardar preferencias locales y diagnósticos temporales. |
+| `debugger` | Apertura experimental al minimizar mediante una conexión temporal CDP. Es un permiso amplio. |
+| Hosts HTTPS de YouTube | Limitar las inyecciones ordinarias a YouTube. |
 
-## Security and privacy
+**Importante:** apagar la opción de minimización no revoca `debugger`. El aviso de depuración de Brave se conserva. No desactives las protecciones del navegador. Si no deseas conceder ese permiso, usa la [versión anterior RC5 sin depurador](https://github.com/AdolfoGu/YouTube-AutoPiP/tree/fd811b77f65d7f6e50408bcb9f18dc349e6132bf), que no ofrece la minimización experimental completa. Consulta [SECURITY.md](SECURITY.md) y [PRIVACY.md](PRIVACY.md).
 
-Only the extension service worker initiates CDP, with a dedicated isolated world, fixed commands, exact YouTube origin checks, pinned document and unique execution context, cancellation, timeout and detach. No external traffic or telemetry. Debugger permission cannot be optional in Chromium; it remains granted even when the switch is off. Prefer the [RC5 build without debugger permission](https://github.com/AdolfoGu/YouTube-AutoPiP/tree/fd811b77f65d7f6e50408bcb9f18dc349e6132bf) if you do not want this permission. See [SECURITY.md](SECURITY.md) for the threat model and residual risks. Native window geometry remains browser-managed.
+## Compatibilidad y limitaciones
 
-## Local validation
+Validada por el mantenedor en Brave de escritorio para Windows. Otros navegadores, sistemas operativos, Alt+Tab y geometría entre reinicios o monitores no están garantizados. El tamaño y posición de PiP dependen del navegador. La autorización automática, los videos pausados y la disponibilidad de PiP dependen de las reglas de Brave y de la página. Si falla, recarga YouTube, revisa el diagnóstico y comprueba que no existan extensiones duplicadas. Si el aviso de depuración no desaparece, cancela la sesión desde Brave y desactiva la opción experimental.
 
-`node --test`, `node scripts/audit.cjs`, and `node scripts/benchmark.cjs`. Optional: `semgrep scan --config .semgrep.yml --metrics=off --error .` after installing Semgrep locally. Mock browser API tests and static review do not replace testing in Brave or an independent security audit. No GitHub Actions.
+## Desarrollo y validación local
 
-References: [debugger API](https://developer.chrome.com/docs/extensions/reference/api/debugger), [permissions API](https://developer.chrome.com/docs/extensions/reference/api/permissions), [CDP Runtime](https://chromedevtools.github.io/devtools-protocol/tot/Runtime/), [Chromium security FAQ](https://chromium.googlesource.com/chromium/src/+/HEAD/extensions/docs/security_faq.md).
+Requiere Node.js (22 recomendado) y, para el benchmark, un checkout Git con el commit base. No requiere npm install ni CI remoto.
+
+```sh
+node --test
+node scripts/audit.cjs
+node scripts/benchmark.cjs
+```
+
+La suite contiene 62 pruebas de regresión, seguridad, interfaz y estabilidad. El benchmark simulado redujo las inyecciones de restauración de 2,000 a 20 en el escenario documentado; no mide CPU ni RAM reales. Véase [PERFORMANCE.md](PERFORMANCE.md). Semgrep está preparado pero no se ejecutó en el entorno de desarrollo; los controles estáticos no sustituyen una auditoría independiente.
+
+Para generar el paquete de distribución con Python 3.10 o superior:
+
+```sh
+python scripts/package.py
+```
+
+## Proyecto
+
+Consulta [CHANGELOG.md](CHANGELOG.md) para el historial y [LICENSE](LICENSE) para los términos MIT. Proyecto independiente, no afiliado a YouTube, Google o Brave.
+
+**English:** YouTube AutoPiP is an independent, locally installed Brave desktop extension for native automatic picture-in-picture. Window minimization is opt-in and uses the broad debugger permission; disabling it does not revoke that permission. See the security and privacy documents before installing.
